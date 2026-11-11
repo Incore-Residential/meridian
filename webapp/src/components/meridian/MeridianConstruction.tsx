@@ -18,7 +18,7 @@ export default function MeridianConstruction() {
           </p>
           <p className="construction-film-note">
             <Film size={16} strokeWidth={1.5} aria-hidden="true" />
-            A 39-second look behind the scenes
+            A 53-second look behind the scenes
           </p>
           <div className="construction-opening">
             <div>

@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { LoaderCircle, Maximize, Minimize, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const VIDEO_SRC = "/videos/meridian-construction-update.mp4";
-const POSTER_SRC = "/videos/meridian-construction-poster.jpg";
-const FILM_DURATION = 39.1;
+const VIDEO_SRC = "/videos/meridian-construction-update.mp4?v=d323f46f";
+const POSTER_SRC = "/videos/meridian-construction-poster.jpg?v=d323f46f";
+const FILM_DURATION = 53.409;
 
 type SafariVideo = HTMLVideoElement & {
   webkitEnterFullscreen?: () => void;
