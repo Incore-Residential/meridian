@@ -2,10 +2,11 @@ import { useState } from "react";
 import { MERIDIAN_PHONE_DISPLAY, MERIDIAN_PHONE_TEL } from "@/lib/contact";
 import { formatRent, openingSpecial, residences } from "@/lib/leasing";
 
-const layouts = residences.flatMap(({ beds, illustrations }) =>
-  illustrations.map((id, index) => ({
+const layouts = residences.flatMap(({ beds, plans }) =>
+  Array.from(new Set(plans.map(plan => plan.illustration)), id => ({
     src: `/images/floor-plan-${id}.png`,
-    label: `${beds}-bedroom layout${illustrations.length > 1 ? ` ${index + 1} of ${illustrations.length}` : ""}`,
+    label: plans.filter(plan => plan.illustration === id).map(plan => plan.name).join(" and "),
+    beds,
   }))
 );
 
@@ -36,9 +37,9 @@ export default function MeridianFloorPlans() {
               <caption className="sr-only">Starting monthly base rents by bedroom count and plan</caption>
               <thead className="text-[11px] sm:text-xs font-montserrat uppercase tracking-wide">
                 <tr>
-                  <th scope="col" className="pl-4 text-left pb-3">Plan</th>
-                  <th scope="col" className="pb-3 text-center">Sq. ft.</th>
-                  <th scope="col" className="w-[44%] pb-3 pr-3 sm:pr-4">From / month</th>
+                  <th scope="col" className="pl-2 sm:pl-4 text-left pb-3">Plan</th>
+                  <th scope="col" className="w-[19%] pb-3 text-center">Sq. ft.</th>
+                  <th scope="col" className="w-[32%] pb-3 pr-2 sm:pr-4">From / month</th>
                 </tr>
               </thead>
               {residences.map(({ beds, baths, plans }) => (
@@ -50,9 +51,9 @@ export default function MeridianFloorPlans() {
                   </tr>
                   {plans.map(plan => (
                     <tr key={plan.code} className="border-b border-border">
-                      <th scope="row" className="text-left pl-4 py-3 font-medium">Plan {plan.code}</th>
+                      <th scope="row" className="text-left pl-2 sm:pl-4 py-3 font-medium">{plan.name}</th>
                       <td className="text-center">{plan.sqft.toLocaleString("en-US")}</td>
-                      <td className="pr-3 sm:pr-4 font-semibold">{formatRent(plan.rent)}</td>
+                      <td className="pr-2 sm:pr-4 font-semibold">{formatRent(plan.rent)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -67,7 +68,7 @@ export default function MeridianFloorPlans() {
             </a>
           </div>
           <figure>
-            <img className="w-full aspect-square object-contain bg-muted" src={active.src} alt={active.label} loading="lazy" />
+            <img className="w-full aspect-square object-contain bg-muted" src={active.src} alt={`Sample ${active.beds}-bedroom layout for ${active.label}`} loading="lazy" />
             <div className="grid grid-cols-5 gap-2 mt-4">
               {layouts.map(layout => (
                 <button key={layout.src} type="button" aria-label={`Show ${layout.label}`}
@@ -78,7 +79,7 @@ export default function MeridianFloorPlans() {
               ))}
             </div>
             <figcaption className="mt-3 text-sm text-meridian-charcoal" aria-live="polite">
-              <strong>Sample {active.label}.</strong> Actual layouts may vary.
+              <strong>{active.label}</strong> · Sample {active.beds}-bedroom layout. Actual layouts may vary.
             </figcaption>
           </figure>
         </div>
