@@ -1,223 +1,86 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
+import { MERIDIAN_PHONE_DISPLAY, MERIDIAN_PHONE_TEL } from "@/lib/contact";
+import { formatRent, openingSpecial, residences } from "@/lib/leasing";
 
-const floorPlans = [
-  {
-    id: 1,
-    type: "1 Bedroom",
-    name: "The Longitude",
-    beds: "1",
-    baths: "1",
-    sqft: "720–850",
-    image: "/images/floor-plan-1.png",
-    tag: "Most Popular",
-  },
-  {
-    id: 2,
-    type: "1 Bedroom",
-    name: "The Zenith",
-    beds: "1",
-    baths: "1",
-    sqft: "775",
-    image: "/images/floor-plan-2.png",
-    tag: null,
-  },
-  {
-    id: 3,
-    type: "1 Bedroom",
-    name: "The Meridian",
-    beds: "1",
-    baths: "1",
-    sqft: "856",
-    image: "/images/floor-plan-3.png",
-    tag: "Signature",
-  },
-  {
-    id: 4,
-    type: "2 Bedroom",
-    name: "The Convergence",
-    beds: "2",
-    baths: "2",
-    sqft: "1,035",
-    image: "/images/floor-plan-4.png",
-    tag: null,
-  },
-  {
-    id: 5,
-    type: "2 Bedroom Alt",
-    name: "The Pinnacle",
-    beds: "2",
-    baths: "2",
-    sqft: "1,136",
-    image: "/images/floor-plan-4b.png",
-    tag: null,
-  },
-  {
-    id: 6,
-    type: "3 Bedroom",
-    name: "The Summit",
-    beds: "3",
-    baths: "2",
-    sqft: "1,318",
-    image: "/images/floor-plan-6.png",
-    tag: "Premium",
-  },
-];
+const layouts = residences.flatMap(({ beds, illustrations }) =>
+  illustrations.map((id, index) => ({
+    src: `/images/floor-plan-${id}.png`,
+    label: `${beds}-bedroom layout${illustrations.length > 1 ? ` ${index + 1} of ${illustrations.length}` : ""}`,
+  }))
+);
 
 export default function MeridianFloorPlans() {
-  const [active, setActive] = useState(floorPlans[0]);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setImageLoaded(false);
-  }, [active]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove("initial-hidden");
-            entry.target.classList.add("animate-fade-in-up");
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    const elements = sectionRef.current?.querySelectorAll(".reveal");
-    elements?.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+  const [active, setActive] = useState(layouts[0]);
 
   return (
-    <section id="floorplans" ref={sectionRef} className="py-28 bg-cloud-white">
+    <section id="floorplans" aria-labelledby="plans-heading" className="pt-10 pb-20 lg:py-20 bg-cloud-white">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        {/* Header */}
-        <div className="mb-14 reveal initial-hidden">
-          <div className="flex items-center gap-4 mb-5">
-            <div className="w-8 h-px bg-zenith-gold" />
-            <span className="font-montserrat font-medium text-xs tracking-[0.3em] uppercase text-convergence-gray">
-              Residence Collection
-            </span>
-          </div>
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-            <h2 className="font-montserrat font-extrabold text-4xl lg:text-5xl text-meridian-charcoal">
-              Floor Plans
-            </h2>
-            <p className="font-inter text-convergence-gray max-w-sm">
-              Thoughtfully designed residences for every chapter of your journey. 1 to 3-bedroom options available.
-            </p>
-          </div>
+        <div className="flex items-center gap-4 mb-5">
+          <div className="w-8 h-px bg-zenith-gold" />
+          <span className="font-montserrat font-medium text-xs tracking-[0.25em] uppercase text-meridian-charcoal">
+            Residence Collection
+          </span>
         </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-px bg-border reveal initial-hidden animation-delay-200">
-          {/* Plan selector sidebar */}
-          <div className="lg:col-span-2 bg-background">
-            {floorPlans.map((plan) => (
-              <button
-                key={plan.id}
-                onClick={() => setActive(plan)}
-                className={`w-full text-left px-6 py-5 border-b border-border flex items-center justify-between group transition-all duration-300 ${
-                  active.id === plan.id
-                    ? "bg-meridian-charcoal"
-                    : "bg-cloud-white hover:bg-muted"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span
-                      className={`font-montserrat font-semibold text-xs tracking-widest uppercase transition-colors duration-300 ${
-                        active.id === plan.id ? "text-zenith-gold" : "text-convergence-gray"
-                      }`}
-                    >
-                      {plan.type}
-                    </span>
-                    {plan.tag && (
-                      <span className="font-montserrat text-xs font-bold px-2 py-0.5 bg-zenith-gold/20 text-zenith-gold rounded-sm">
-                        {plan.tag}
-                      </span>
-                    )}
-                  </div>
-                  <span
-                    className={`font-montserrat font-bold text-lg transition-colors duration-300 ${
-                      active.id === plan.id ? "text-cloud-white" : "text-meridian-charcoal"
-                    }`}
-                  >
-                    {plan.name}
-                  </span>
-                  <div
-                    className={`font-inter text-sm mt-1 transition-colors duration-300 ${
-                      active.id === plan.id ? "text-cloud-white/50" : "text-convergence-gray"
-                    }`}
-                  >
-                    {plan.beds} BD · {plan.baths} BA · {plan.sqft} SF
-                  </div>
-                </div>
-                <div
-                  className={`w-1.5 h-8 transition-all duration-300 ${
-                    active.id === plan.id ? "bg-zenith-gold" : "bg-transparent"
-                  }`}
-                />
-              </button>
-            ))}
+        <div className="mb-7 lg:mb-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <h2 id="plans-heading" className="font-montserrat font-extrabold text-[clamp(1.35rem,7vw,2.25rem)] leading-tight lg:text-5xl text-meridian-charcoal">
+            Floor Plans &amp; Pricing
+          </h2>
+          <p className="border-l-2 border-zenith-gold pl-5 text-coastal-navy font-semibold">
+            <span className="block font-montserrat text-xs uppercase tracking-widest mb-1">Opening special</span>
+            {openingSpecial}
+          </p>
+        </div>
+        <div className="grid lg:grid-cols-2 gap-10 xl:gap-16 items-start">
+          <div>
+            <table className="w-full table-fixed text-sm sm:text-base text-right tabular-nums text-meridian-charcoal">
+              <caption className="sr-only">Starting monthly base rents by bedroom count and plan</caption>
+              <thead className="text-[11px] sm:text-xs font-montserrat uppercase tracking-wide">
+                <tr>
+                  <th scope="col" className="pl-4 text-left pb-3">Plan</th>
+                  <th scope="col" className="pb-3 text-center">Sq. ft.</th>
+                  <th scope="col" className="w-[44%] pb-3 pr-3 sm:pr-4">From / month</th>
+                </tr>
+              </thead>
+              {residences.map(({ beds, baths, plans }) => (
+                <tbody key={beds}>
+                  <tr>
+                    <th scope="rowgroup" colSpan={3} className="px-4 py-3 text-left bg-meridian-charcoal text-cloud-white font-montserrat font-semibold">
+                      {beds} {beds === 1 ? "bedroom" : "bedrooms"} · {baths} {baths === 1 ? "bath" : "baths"}
+                    </th>
+                  </tr>
+                  {plans.map(plan => (
+                    <tr key={plan.code} className="border-b border-border">
+                      <th scope="row" className="text-left pl-4 py-3 font-medium">Plan {plan.code}</th>
+                      <td className="text-center">{plan.sqft.toLocaleString("en-US")}</td>
+                      <td className="pr-3 sm:pr-4 font-semibold">{formatRent(plan.rent)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+            <p className="mt-5 text-sm leading-relaxed text-meridian-charcoal">
+              Monthly base rents are shown before the special. Premiums may apply for floor, view, location or garage.
+              Call <a className="font-semibold underline underline-offset-4 whitespace-nowrap" href={MERIDIAN_PHONE_TEL}>{MERIDIAN_PHONE_DISPLAY}</a> for availability and pricing.
+            </p>
+            <a href="#contact" className="inline-block mt-6 font-montserrat font-bold text-xs tracking-widest uppercase px-6 py-3.5 bg-zenith-gold text-coastal-navy rounded hover:brightness-105">
+              Inquire Now
+            </a>
           </div>
-
-          {/* Floor plan display */}
-          <div className="lg:col-span-3 bg-muted flex flex-col">
-            {/* Plan image */}
-            <div className="flex-1 relative min-h-[400px] bg-cloud-white flex items-center justify-center overflow-hidden">
-              <div
-                className={`absolute inset-0 bg-cloud-white transition-opacity duration-500 ${
-                  imageLoaded ? "opacity-0" : "opacity-100"
-                }`}
-              />
-              <img
-                key={active.id}
-                src={active.image}
-                alt={`${active.name} floor plan`}
-                onLoad={() => setImageLoaded(true)}
-                className={`w-full h-full object-contain p-8 transition-all duration-700 ${
-                  imageLoaded ? "opacity-100 scale-100" : "opacity-0 scale-95"
-                }`}
-              />
+          <figure>
+            <img className="w-full aspect-square object-contain bg-muted" src={active.src} alt={active.label} loading="lazy" />
+            <div className="grid grid-cols-5 gap-2 mt-4">
+              {layouts.map(layout => (
+                <button key={layout.src} type="button" aria-label={`Show ${layout.label}`}
+                  aria-pressed={active === layout} onClick={() => setActive(layout)}
+                  className="border-2 border-transparent aria-pressed:border-coastal-navy hover:border-zenith-gold">
+                  <img src={layout.src} loading="lazy" alt="" className="w-full aspect-square" />
+                </button>
+              ))}
             </div>
-
-            {/* Plan details bar */}
-            <div className="bg-meridian-charcoal p-6 lg:p-8">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-                <div>
-                  <div className="font-montserrat text-xs font-medium tracking-widest uppercase text-zenith-gold mb-1">
-                    {active.type}
-                  </div>
-                  <div className="font-montserrat font-bold text-2xl text-cloud-white">
-                    {active.name}
-                  </div>
-                  <div className="flex gap-6 mt-3">
-                    {[
-                      { label: "Bedrooms", value: active.beds },
-                      { label: "Bathrooms", value: active.baths },
-                      { label: "Square Feet", value: active.sqft },
-                    ].map((stat) => (
-                      <div key={stat.label}>
-                        <div className="font-montserrat font-bold text-lg text-cloud-white">
-                          {stat.value}
-                        </div>
-                        <div className="font-inter text-xs text-cloud-white/40 uppercase tracking-widest">
-                          {stat.label}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <a
-                  href="#contact"
-                  className="flex-shrink-0 font-montserrat font-bold text-xs tracking-widest uppercase px-6 py-3.5 bg-zenith-gold text-meridian-charcoal rounded hover:bg-opacity-90 transition-all duration-300 text-center"
-                >
-                  Inquire Now
-                </a>
-              </div>
-            </div>
-          </div>
+            <figcaption className="mt-3 text-sm text-meridian-charcoal" aria-live="polite">
+              <strong>Sample {active.label}.</strong> Actual layouts may vary.
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
